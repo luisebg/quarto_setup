@@ -1,12 +1,9 @@
 ---
-title: "Econometrics II - Problem Set 3: RDD Empirical Application"
-author: ""
-date: "today"
 format:
   pdf:
+    number-sections: false
     keep-tex: true
     toc: false
-    number-sections: true
     colorlinks: true
     margin-left: 1.5cm
     margin-right: 1.5cm
@@ -19,7 +16,7 @@ execute:
 editor: source
 ---
 
-# Context
+# Computer exercise 2: RDD
 
 In this exercise, our goal is to replicate the key findings from the research article "Politics and Local Economic Growth: Evidence from India" by Asher and Novosad (AEJ: Applied Economics, 2017). This paper investigates whether political favoritism influences the allocation of public resources and its potential impact on local economic growth. To identify causal effects, the authors employ a Regression Discontinuity Design (RDD) based on closed elections, identifying constituencies where the ruling party narrowly won and comparing with those where they barely lost. Thus, the authors use the margin of victory as the forcing variable.
 
@@ -43,13 +40,10 @@ library(ggplot2)
 library(spatstat)
 ```
 
-\textbf{1.c} @tbl-conspc_summary shows the summary statistics of the consumption per capita computed across years. Notice that the mean is greater than the median in all years, indicating a right-skewed distribution.
-
 # Question 1
 
 One of the assumptions for the validity of the RDD design is the absence of manipulation around the threshold. The authors run a McCrary test to reject discontinuity of the density around the threshold. Illustrate this visually by examining the forcing variable (*margin*). Are there any discontinuities around the threshold (0)? *(You can evaluate it visually by building a histogram).*
 
-### Answer
 As seen in @fig-histogram, the distribution of the forcing variable (*margin*) appears to be continuous around the threshold ($margin = 0$). The distribution looks smooth, and normal, slightly left-skewed, with no apparent gaps or spikes at the threshold. This visual evidence supports the assumption that there is no manipulation around the threshold.
 
 ```{r, 0_import_data}
@@ -79,10 +73,8 @@ Make a scatter plot with the outcome variable being the *logarithm of employment
 Repeat the same procedure for the second outcome variable: *change in log average night light emissions over the five years following an election*. 
 
 What can you conclude from these graphs?
-Looking at @fig-scatter_plot_employment_growth, we can see that there is a pronounced difference between the two groups (aligned = 1 vs 0) around the threshold. The linear fits for each group show a clear divergence, suggesting that alignment with the ruling party has a positive effect on employment growth. Moreover, the slope of the linear fit for the aligned group is steeper than that of the non-aligned group, indicating that the effect of alignment on employment growth is more pronounced as the margin increases.
-On the other hand, @fig-scatter_plot_night_lights shows no significant difference between the two groups around the threshold (at least visually). The linear fits for each group are relatively close to each other, indicating that alignment with the ruling party does not have a significant effect on night light emissions. The slope of the linear-fit lines for both groups is also relatively flat, suggesting that the effect of alignment on night light emissions is not substantial.
-
-### Answer
+Looking at @fig-scatter_plot_employment_growth, we can see that there is a difference in levels of employment growth between the two groups (aligned = 1 vs 0) around the threshold. The regression lines show the ruled constituencies have a higher level of employment growth around the threshold. Moreover, the slope of the linear fit for the aligned group is steeper than that of the non-aligned group, indicating that the effect of alignment on employment growth is more pronounced as the margin increases.
+On the other hand, @fig-scatter_plot_night_lights shows no significant difference between the two groups around the threshold (at least visually). The linear fits for each group are relatively close to each other, indicating that alignment with the ruling party does not have a significant effect on night light emissions. The slope of the linear-fit lines for both groups is also relatively flat, suggesting that the effect of alignment on night light emissions is not substantial. Lights is a proxy for economic activity, and a lack of significant difference validates the findings from the employment growth analysis. Overall, these graphs suggest that alignment with the ruling party has a positive effect on employment growth but does not have a significant effect on night light emissions.
 
 ```{r, 2_scatter_plot_employment_growth}
 #| label: fig-scatter_plot_employment_growth
@@ -99,8 +91,8 @@ elections <- elections %>%
 
 
 # plot employment growth vs margin with linear fits
-ggplot(elections, aes(x = margin, y = growth, color = as.factor(aligned))) + 
-  scale_color_brewer(palette = "Set1") + 
+ggplot(elections, aes(x = margin, y = growth, color = as.factor(aligned))) +
+  scale_color_brewer(palette = "Set1", name = "Aligned") +
   geom_point(alpha = 0.5) +
   geom_line(aes(y = predicted_right), color = "blue", size = 1) +
   geom_line(aes(y = predicted_left), color = "red", size = 1) +
@@ -124,7 +116,7 @@ lights <- lights %>%
 
 # plot employment growth vs margin with linear fits
 ggplot(lights, aes(x = margin, y = ln_diff, color = as.factor(aligned))) + 
-  scale_color_brewer(palette = "Set1") + 
+  scale_color_brewer(palette = "Set1", name = "Aligned") + 
   geom_point(alpha = 0.5) +
   geom_line(aes(y = predicted_right), color = "blue", size = 1) +
   geom_line(aes(y = predicted_left), color = "red", size = 1) +
@@ -132,20 +124,14 @@ ggplot(lights, aes(x = margin, y = ln_diff, color = as.factor(aligned))) +
   theme_minimal()
 ```
 
-
-
 ---
 
 # Question 3
-
 Calculate the magnitudes of the effects through various methods: 
 
-*Note: You need to calculate equation 3 in the paper. Only focus on the variables "aligned", "margin", "m a", we will include control variables in the next exercise.*
+See Tables \ref{tbl-employment} and \ref{tbl-lights} for the regression results. Employment growth is measured as the five-year log employment growth, while night light emissions are measured as the five-year log change in night light emissions. The linear and polynomial models (columns 1-2) uses the entire sample while the local linear model (column 3) restricts the sample to constituencies with a margin of victory within 5.1 percentage points of the threshold. The results indicate that ruling-party alignment has a positive effect on employment growth, with the local linear estimate at the cutoff being $0.017$ (or $1.7$ percentage points) and statistically significant at the $1\%$ level in columns 2-3. 
 
-## 3.1 Linear Approximation
-Use a linear approximation.
-
-### Answer
+Notice local linear regression limits the sample to constituencies with a margin of victory within 5.1 percentage points of the threshold, as shown in @fig-local_linear_regression_ln_diff.
 
 ```{r, 3_employment_growth_regression}
 # 1. Linear model
@@ -185,8 +171,15 @@ reg_table <- huxreg(
   number_format = "%.3f"
 )
 
+reg_table <- set_wrap(reg_table, row = 1, col = everywhere, value = TRUE)
+reg_table <- set_width(reg_table, 1)
+reg_table <- set_all_padding(reg_table, 1.5)
+reg_table <- set_label(reg_table, "tbl-employment")
+reg_table <- set_caption(reg_table, "Regression results for log employment growth on margin of victory.")
 reg_table
 ```
+
+Table \ref{tbl-lights} shows the regression results for the five-year log change in night light emissions. The local linear estimate at the cutoff is $0.027$ (or $2.7$ percentage points) and is not statistically significant at conventional levels. This suggests that ruling-party alignment does not have a significant effect on night light emissions. Moveover, the polynomial and linear models are also not statistically significant, indicating that ruling-party alignment does not have a significant effect on night light emissions. This supports the assumption of the causal effect on employment growth is not driven by other factors that may affect night light emissions.
 
 ```{r, 3_employment_ln_diff_regression}
 # 1. Linear model
@@ -226,28 +219,64 @@ reg_table <- huxreg(
   number_format = "%.3f"
 )
 
+reg_table <- set_wrap(reg_table, row = 1, col = everywhere, value = TRUE)
+reg_table <- set_width(reg_table, 1)
+reg_table <- set_all_padding(reg_table, 1.5)
+reg_table <- set_label(reg_table, "tbl-lights")
+reg_table <- set_caption(reg_table, "Regression results for log lights on margin of victory.") 
 reg_table
 ```
+
+```{r, 4_mixed_regression_ln_diff}
+#| label: fig-local_linear_regression_ln_diff
+#| fig-cap: "Local Log Employment Growth vs Margin of Victory"
+
+loc_linear_data <- elections %>%
+  select(growth, aligned, margin, m_a) %>%
+  filter(abs(margin) <= 0.051)
+
+# 1. Estimate local linear fits (within 5.1% bandwidth)
+right_fit <- lm(growth ~ margin, data = loc_linear_data %>% filter(margin > 0))
+left_fit  <- lm(growth ~ margin, data = loc_linear_data %>% filter(margin <= 0))
+
+# 2. Estimate 3rd-order polynomial fits (across the full sample)
+right_poly <- lm(growth ~ poly(margin, 3, raw = TRUE), data = elections %>% filter(margin > 0))
+left_poly  <- lm(growth ~ poly(margin, 3, raw = TRUE), data = elections %>% filter(margin <= 0))
+
+# 3. Predict values for both specifications inside the local window
+loc_linear_data <- loc_linear_data %>%
+  mutate(
+    predicted_right = ifelse(margin > 0,  predict(right_fit, newdata = .), NA),
+    predicted_left  = ifelse(margin <= 0, predict(left_fit,  newdata = .), NA),
+    poly_right      = ifelse(margin > 0,  predict(right_poly, newdata = .), NA),
+    poly_left       = ifelse(margin <= 0, predict(left_poly,  newdata = .), NA)
+  )
+
+# 4. Plot scatter points, local linear lines (solid), and polynomial curves (dashed)
+ggplot(loc_linear_data, aes(x = margin, y = growth, color = as.factor(aligned))) +
+  scale_color_brewer(palette = "Set1", name = "Aligned") +
+  geom_point(alpha = 0.5) +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "gray40") +
+  # Local linear fits
+  geom_line(aes(y = predicted_right, linetype = "Local Linear"), color = "blue", linewidth = 1) +
+  geom_line(aes(y = predicted_left,  linetype = "Local Linear"), color = "red",  linewidth = 1) +
+  # Cubic polynomial fits
+  geom_line(aes(y = poly_right, linetype = "Cubic Polynomial"), color = "blue", linewidth = 1) +
+  geom_line(aes(y = poly_left,  linetype = "Cubic Polynomial"), color = "red",  linewidth = 1) +
+  scale_linetype_manual(
+    name = "Specification",
+    values = c("Local Linear" = "solid", "Cubic Polynomial" = "dashed")
+  ) +
+  labs(x = "Margin of Victory", y = "Log Employment Growth") +
+  coord_cartesian(ylim = c(0, 0.05)) +
+  theme_minimal()
+```
+
 ---
 
 # Question 4
 
 Building on the specification of point 3 (c), include the necessary controls to replicate the outcomes presented in Table 2 of the original study. Note that the authors use a non-parametric regression, while we are using a parametric linear regression. Therefore, we will obtain slightly different estimates. These are described in Table 2(adj):
-
-### Table 2(adj): Effect of Ruling Party Status on log Employment Growth
-
-| | Jobs: Local linear (1) | Jobs: Local linear (2) | Jobs: Polynomial (3) | Jobs: Polynomial (4) | Lights: Local linear (5) | Lights: Local linear (6) |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Ruling Party** | 0.017<br>(0.005) | 0.017<br>(0.005) | 0.009<br>(0.004) | 0.009<br>(0.004) | 0.033<br>(0.013) | 0.033<br>(0.013) |
-| **Margin of victory** | -0.362<br>(0.104) | -0.304<br>(0.088) | | | -0.713<br>(0.364) | -0.820<br>(0.408) |
-| **Margin $\times$ Ruling** | 0.343<br>(0.160) | 0.214<br>(0.156) | | | 0.697<br>(0.570) | 0.900<br>(0.585) |
-| **Baseline log empl.** | | -0.020<br>(0.004) | | -0.019<br>(0.002) | | -0.121<br>(0.023) |
-| **State-Year F.E.** | Yes | Yes | Yes | Yes | Yes | Yes |
-| **Const. Controls** | No | Yes | No | Yes | No | No |
-| **Observations** | 768 | 742 | 3712 | 3521 | 2240 | 2240 |
-| **$R^2$** | 0.17 | 0.26 | 0.15 | 0.24 | 0.48 | 0.59 |
-
-*Notes: This table replicates the findings from Table 2 of Asher and Novosad’s 2017 study, using a local linear approximation method instead of non-parametric estimation. All other relevant notes from the table apply.*
 
 ```{r, 4_mixed_regression}
 # 2. Third-order polynomial model (explicit I() terms keep cutoff at 0 and align rows)
@@ -303,12 +332,12 @@ lights_loc_linear_model_w_controls <- lm(ln_diff ~ aligned + margin + m_a + ln_b
 
 # Print regression table with huxreg()
 reg_table <- huxreg(
-  "(1) Jobs Local Linear" = loc_linear_model,
-  "(2) Jobs Local Linear (with controls)" = log_linear_model_w_controls,
-  "(3) Jobs Polynomial" = poly_model,
-  "(4) Jobs Polynomial (with controls)" = poly_model_w_controls,
-  "(5) Lights Local Linear" = lights_loc_linear_model,
-  "(6) Lights Local Linear (with controls)" = lights_loc_linear_model_w_controls,
+  `Jobs\nLocal Linear\n(1)` = loc_linear_model,
+  `Jobs\nLocal Linear\n(w controls)\n(2)` = log_linear_model_w_controls,
+  `Jobs\nPolynomial\n(3)` = poly_model,
+  `Jobs\nPolynomial\n(w controls)\n(4)` = poly_model_w_controls,
+  `Lights\nLocal Linear\n(5)` = lights_loc_linear_model,
+  `Lights\nLocal Linear\n(w controls)\n(6)` = lights_loc_linear_model_w_controls,
   coefs = c(
     "Ruling Party (aligned)" = "aligned",
     "Margin of victory"      = "margin",
@@ -316,21 +345,29 @@ reg_table <- huxreg(
   ),
   statistics = c("N" = "nobs", "R²" = "r.squared"),
   stars = c("***" = 0.01, "**" = 0.05, "*" = 0.1),
-  number_format = "%.3f"
+  number_format = "%.3f",
+  note = "Recomputed from Asher and Novosad (2017) using parametric linear regression. State-year fixed effects and baseline controls are included in the models with controls. The dependent variable is five-year log employment growth (Columns 1–4) and five-year log night light growth (Columns 5–6)."
 )
 
+reg_table <- set_wrap(reg_table, row = 1, col = everywhere, value = TRUE)
+reg_table <- set_width(reg_table, 1)
+reg_table <- set_all_padding(reg_table, 1.5)
+reg_table <- set_label(reg_table, "tbl-results")
+reg_table <- set_caption(reg_table, "Semi elasticity of employment and lights on margin of victory.") 
 reg_table
 ```
+
 ## 4.1 Interpretation
 Provide interpretations for the coefficients.
 
-### Answer
+See Table \ref{tbl-results} for the regression results. In this RDD specification, the coefficient on Ruling Party (aligned) estimates the local causal effect of bare alignment with the ruling party right at the election threshold ($\text{margin} = 0$) on five-year log employment growth (Columns 1–4) and five-year log night light growth (Columns 5–6). A positive coefficient indicates that constituencies where the ruling-party candidate narrowly wins experience higher subsequent growth than constituencies where the ruling-party candidate narrowly loses.
 
+In the baseline local linear regression for employment growth (Column 1), the coefficient on aligned is $0.017$ and statistically significant at the $1\%$ level. This indicates that constituencies barely aligned with the ruling party experience approximately $1.7$ percentage points higher employment growth than barely non-aligned constituencies. This point estimate remains unchanged at $0.017$  when state-year fixed effects and baseline constituency controls are added in Column (2). Because margin is interacted with aligned and measured as a proportion, the coefficient on Margin of victory ($-0.341$, significant at the $5\%$ level in Column 1) captures the slope specifically for non-aligned constituencies: a $1$ percentage point increase in the margin of victory on the left of the cutoff is associated with a $0.341$ percentage point decrease in employment growth.
 
+The interaction term Margin $\times$ Ruling ($0.354$, significant at the $10\%$ level in Column 1) measures the difference in slopes between aligned and non-aligned constituencies, indicating that the slope for aligned constituencies is $0.354$ units more positive—yielding a near-zero net slope of $-0.341 + 0.354 = +0.013$ (a $0.013$ percentage point change per $1$ percentage point increase in margin). However, this difference in slopes becomes smaller ($0.242$) and statistically indistinguishable from zero at conventional levels once controls and state-year fixed effects are included in Column (2).Across the full sample using a third-order polynomial (Columns 3 and 4), the estimated RDD effect of ruling-party alignment on employment growth remains positive and statistically significant at $0.010$ ($1.0$ percentage point, $p < 0.01$) without controls and $0.008$ ($0.8$ percentage points, $p < 0.05$) with controls. Finally, for night light emissions (Columns 5 and 6), the local linear estimates at the cutoff are positive at $0.027$ without controls and $0.025$ with controls (roughly $2.5$–$2.7$ percentage points), consistent in direction with the employment results, though neither estimate is statistically significant at conventional levels.
 
 ## 4.2 Comparison
 Compare the estimates in Columns 1 and 3. What can you conclude about the RDD coefficient of Column 1?
 
-### Answer
-
+Comparing the causal effect of ruling-party alignment on employment growth in Column 1 (local linear) and Column 3 (third-order polynomial), we observe that the point estimate in Column 1 ($0.017$) is larger than that in Column 3 ($0.010$). This suggests that the magnitute of the effect is sensitive to the functional form of the regression. However, both estimates are positive and statistically significant, indicating that ruling-party alignment has a positive effect on employment growth. Overall, we can conclude that ruling-party alignment positively influences employment growth, but the exact magnitude of this effect may vary depending on the model specification used.
 

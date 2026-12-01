@@ -11,7 +11,7 @@
 \usepackage{xcolor}
 \usepackage[lmargin=1.5cm,rmargin=1.5cm,tmargin=1.5cm,bmargin=1.5cm]{geometry}
 \usepackage{amsmath,amssymb}
-\setcounter{secnumdepth}{5}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
@@ -178,7 +178,6 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={Econometrics II - Problem Set 3: RDD Empirical Application},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -187,14 +186,12 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{Econometrics II - Problem Set 3: RDD Empirical Application}
 \author{}
-\date{2026-11-28}
+\date{}
 \begin{document}
-\maketitle
 
 
-\section{Context}\label{context}
+\section{Computer exercise 2: RDD}\label{computer-exercise-2-rdd}
 
 In this exercise, our goal is to replicate the key findings from the
 research article ``Politics and Local Economic Growth: Evidence from
@@ -209,11 +206,6 @@ variable.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\textbf{1.c} \textbf{?@tbl-conspc\_summary} shows the summary statistics
-of the consumption per capita computed across years. Notice that the
-mean is greater than the median in all years, indicating a right-skewed
-distribution.
-
 \section{Question 1}\label{question-1}
 
 One of the assumptions for the validity of the RDD design is the absence
@@ -222,8 +214,6 @@ reject discontinuity of the density around the threshold. Illustrate
 this visually by examining the forcing variable (\emph{margin}). Are
 there any discontinuities around the threshold (0)? \emph{(You can
 evaluate it visually by building a histogram).}
-
-\subsubsection{Answer}\label{answer}
 
 As seen in Figure~\ref{fig-histogram}, the distribution of the forcing
 variable (\emph{margin}) appears to be continuous around the threshold
@@ -261,22 +251,25 @@ election}.
 
 What can you conclude from these graphs? Looking at
 Figure~\ref{fig-scatter_plot_employment_growth}, we can see that there
-is a pronounced difference between the two groups (aligned = 1 vs 0)
-around the threshold. The linear fits for each group show a clear
-divergence, suggesting that alignment with the ruling party has a
-positive effect on employment growth. Moreover, the slope of the linear
-fit for the aligned group is steeper than that of the non-aligned group,
-indicating that the effect of alignment on employment growth is more
-pronounced as the margin increases. On the other hand,
+is a difference in levels of employment growth between the two groups
+(aligned = 1 vs 0) around the threshold. The regression lines show the
+ruled constituencies have a higher level of employment growth around the
+threshold. Moreover, the slope of the linear fit for the aligned group
+is steeper than that of the non-aligned group, indicating that the
+effect of alignment on employment growth is more pronounced as the
+margin increases. On the other hand,
 Figure~\ref{fig-scatter_plot_night_lights} shows no significant
 difference between the two groups around the threshold (at least
 visually). The linear fits for each group are relatively close to each
 other, indicating that alignment with the ruling party does not have a
 significant effect on night light emissions. The slope of the linear-fit
 lines for both groups is also relatively flat, suggesting that the
-effect of alignment on night light emissions is not substantial.
-
-\subsubsection{Answer}\label{answer-1}
+effect of alignment on night light emissions is not substantial. Lights
+is a proxy for economic activity, and a lack of significant difference
+validates the findings from the employment growth analysis. Overall,
+these graphs suggest that alignment with the ruling party has a positive
+effect on employment growth but does not have a significant effect on
+night light emissions.
 
 \begin{figure}
 
@@ -310,108 +303,116 @@ Lights vs Margin of Victory}
 
 Calculate the magnitudes of the effects through various methods:
 
-\emph{Note: You need to calculate equation 3 in the paper. Only focus on
-the variables ``aligned'', ``margin'', ``m a'', we will include control
-variables in the next exercise.}
+See Tables \ref{tbl-employment} and \ref{tbl-lights} for the regression
+results. Employment growth is measured as the five-year log employment
+growth, while night light emissions are measured as the five-year log
+change in night light emissions. The linear and polynomial models
+(columns 1-2) uses the entire sample while the local linear model
+(column 3) restricts the sample to constituencies with a margin of
+victory within 5.1 percentage points of the threshold. The results
+indicate that ruling-party alignment has a positive effect on employment
+growth, with the local linear estimate at the cutoff being \(0.017\) (or
+\(1.7\) percentage points) and statistically significant at the \(1\%\)
+level in columns 2-3.
 
-\subsection{3.1 Linear Approximation}\label{linear-approximation}
-
-Use a linear approximation.
-
-\subsubsection{Answer}\label{answer-2}
+Notice local linear regression limits the sample to constituencies with
+a margin of victory within 5.1 percentage points of the threshold, as
+shown in Figure~\ref{fig-local_linear_regression_ln_diff}.
 
  
 \begin{table}[ht]
 \begin{centerbox}
 \begin{threeparttable}
-\label{tab:3_employment_growth_regression}\setlength{\tabcolsep}{0pt}
-\begin{tabular}{l l l l}
+\captionsetup{justification=centering,singlelinecheck=off}
+\caption{Regression results for log employment growth on margin of victory.}
+ \label{tbl-employment}\setlength{\tabcolsep}{0pt}
+\begin{tabularx}{1\textwidth}{p{0.25\textwidth} p{0.25\textwidth} p{0.25\textwidth} p{0.25\textwidth}}
 
 
 \hhline{>{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (1) Linear \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (2) Cubic Poly \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (3) Local Linear \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering (1) Linear\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering (2) Cubic Poly\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering (3) Local Linear\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{255, 255, 255}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Ruling Party (aligned) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.005 ** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.010 *** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.017 *** \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Ruling Party (aligned)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.005 **\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.010 ***\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.017 ***\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.002)\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.003)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.006)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.002)\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.003)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.006)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Margin of victory \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.005\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.121 **\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.341 **\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Margin of victory\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.005\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.121 **\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.341 **\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.009)\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.053)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.141)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.009)\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.053)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.141)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Margin × Ruling \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.015\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.110 *\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.354 *\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Margin × Ruling\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.015\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.110 *\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.354 *\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.011)\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.061)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.195)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.011)\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.061)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.195)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{255, 255, 255}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} N \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 768\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright N\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 768\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} R² \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.003\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.007\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.020\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright R²\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.003\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.007\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.020\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}-}
 \arrayrulecolor{black}
-\end{tabular}
+\end{tabularx}
 \begin{tablenotes}[flushleft]
 \item[] *** p $<$ 0.01; ** p $<$ 0.05; * p $<$ 0.1.
 \end{tablenotes}
@@ -420,98 +421,111 @@ Use a linear approximation.
 \end{table}
  
 
+Table \ref{tbl-lights} shows the regression results for the five-year
+log change in night light emissions. The local linear estimate at the
+cutoff is \(0.027\) (or \(2.7\) percentage points) and is not
+statistically significant at conventional levels. This suggests that
+ruling-party alignment does not have a significant effect on night light
+emissions. Moveover, the polynomial and linear models are also not
+statistically significant, indicating that ruling-party alignment does
+not have a significant effect on night light emissions. This supports
+the assumption of the causal effect on employment growth is not driven
+by other factors that may affect night light emissions.
+
  
 \begin{table}[ht]
 \begin{centerbox}
 \begin{threeparttable}
-\label{tab:3_employment_ln_diff_regression}\setlength{\tabcolsep}{0pt}
-\begin{tabular}{l l l l}
+\captionsetup{justification=centering,singlelinecheck=off}
+\caption{Regression results for log lights on margin of victory.}
+ \label{tbl-lights}\setlength{\tabcolsep}{0pt}
+\begin{tabularx}{1\textwidth}{p{0.25\textwidth} p{0.25\textwidth} p{0.25\textwidth} p{0.25\textwidth}}
 
 
 \hhline{>{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (1) Linear \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (2) Cubic Poly \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (3) Local Linear \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering (1) Linear\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering (2) Cubic Poly\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering (3) Local Linear\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{255, 255, 255}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Ruling Party (aligned) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.008\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.022\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.027\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Ruling Party (aligned)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.008\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.022\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.027\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.009) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.014)\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.023) \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.009)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.014)\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.023)\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Margin of victory \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.029\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.027\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.452\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Margin of victory\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.029\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.027\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.452\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.041) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.192)\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.572) \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.041)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.192)\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.572)\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Margin × Ruling \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.050\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.420 * \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.313\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Margin × Ruling\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.050\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.420 *\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.313\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.049) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.238)\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.773) \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.049)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.238)\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.773)\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{255, 255, 255}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} N \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 9195\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 9195\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 2240\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright N\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 9195\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 9195\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 2240\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} R² \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.000\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.002\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.001\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright R²\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.000\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.002\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.25\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.25\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.001\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}-}
 \arrayrulecolor{black}
-\end{tabular}
+\end{tabularx}
 \begin{tablenotes}[flushleft]
 \item[] *** p $<$ 0.01; ** p $<$ 0.05; * p $<$ 0.1.
 \end{tablenotes}
@@ -519,6 +533,19 @@ Use a linear approximation.
 
 \end{table}
  
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{ps3_applications_ex1_files/figure-pdf/fig-local_linear_regression_ln_diff-1.pdf}}
+
+}
+
+\caption{\label{fig-local_linear_regression_ln_diff}Local Log Employment
+Growth vs Margin of Victory}
+
+\end{figure}%
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -530,179 +557,129 @@ study. Note that the authors use a non-parametric regression, while we
 are using a parametric linear regression. Therefore, we will obtain
 slightly different estimates. These are described in Table 2(adj):
 
-\subsubsection{Table 2(adj): Effect of Ruling Party Status on log
-Employment
-Growth}\label{table-2adj-effect-of-ruling-party-status-on-log-employment-growth}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1176}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1471}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1471}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1471}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1471}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1471}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1471}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Jobs: Local linear (1)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Jobs: Local linear (2)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Jobs: Polynomial (3)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Jobs: Polynomial (4)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Lights: Local linear (5)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Lights: Local linear (6)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{Ruling Party} & 0.017(0.005) & 0.017(0.005) & 0.009(0.004) &
-0.009(0.004) & 0.033(0.013) & 0.033(0.013) \\
-\textbf{Margin of victory} & -0.362(0.104) & -0.304(0.088) & & &
--0.713(0.364) & -0.820(0.408) \\
-\textbf{Margin \(\times\) Ruling} & 0.343(0.160) & 0.214(0.156) & & &
-0.697(0.570) & 0.900(0.585) \\
-\textbf{Baseline log empl.} & & -0.020(0.004) & & -0.019(0.002) & &
--0.121(0.023) \\
-\textbf{State-Year F.E.} & Yes & Yes & Yes & Yes & Yes & Yes \\
-\textbf{Const. Controls} & No & Yes & No & Yes & No & No \\
-\textbf{Observations} & 768 & 742 & 3712 & 3521 & 2240 & 2240 \\
-\textbf{\(R^2\)} & 0.17 & 0.26 & 0.15 & 0.24 & 0.48 & 0.59 \\
-\end{longtable}
-}
-
-\emph{Notes: This table replicates the findings from Table 2 of Asher
-and Novosad's 2017 study, using a local linear approximation method
-instead of non-parametric estimation. All other relevant notes from the
-table apply.}
-
  
 \begin{table}[ht]
 \begin{centerbox}
 \begin{threeparttable}
-\label{tab:4_mixed_regression}\setlength{\tabcolsep}{0pt}
-\begin{tabular}{l l l l l l l}
+\captionsetup{justification=centering,singlelinecheck=off}
+\caption{Semi elasticity of employment and lights on margin of victory.}
+ \label{tbl-results}\setlength{\tabcolsep}{0pt}
+\begin{tabularx}{1\textwidth}{p{0.142857142857143\textwidth} p{0.142857142857143\textwidth} p{0.142857142857143\textwidth} p{0.142857142857143\textwidth} p{0.142857142857143\textwidth} p{0.142857142857143\textwidth} p{0.142857142857143\textwidth}}
 
 
 \hhline{>{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (1) Jobs Local Linear \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (2) Jobs Local Linear (with controls) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (3) Jobs Polynomial \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (4) Jobs Polynomial (with controls) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (5) Lights Local Linear \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{c!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\centering \hspace{6pt} (6) Lights Local Linear (with controls) \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering Jobs \newline Local Linear \newline (1)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering Jobs \newline Local Linear \newline (w controls) \newline (2)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering Jobs \newline Polynomial \newline (3)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering Jobs \newline Polynomial \newline (w controls) \newline (4)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering Lights \newline Local Linear \newline (5)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\centering Lights \newline Local Linear \newline (w controls) \newline (6)\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{255, 255, 255}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Ruling Party (aligned) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.017 *** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.017 *** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.010 *** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.008 ** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.027\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.025\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Ruling Party (aligned)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.017 ***\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.017 ***\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.010 ***\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.008 **\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.027\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.025\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.006)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.005)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.003)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.003)\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.023) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.018)\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.006)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.005)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.003)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.003)\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.023)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.018)\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Margin of victory \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.341 **\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.349 *** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.121 **\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.100 ** \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.452\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} -0.788 * \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Margin of victory\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.341 **\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.349 ***\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.121 **\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.100 **\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.452\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft -0.788 *\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.141)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.132)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.053)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.050)\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.572) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.458)\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.141)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.132)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.053)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.050)\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.572)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.458)\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} Margin × Ruling \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.354 *\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.242\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.110 *\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.082\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.313\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 1.074 * \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright Margin × Ruling\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.354 *\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.242\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.110 *\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.082\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.313\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 1.074 *\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt}  \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.195)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.183)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.061)\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.058)\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.773) \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} (0.618)\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright \huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.195)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.183)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.061)\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.058)\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.773)\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft (0.618)\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{255, 255, 255}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}->{\huxb{0, 0, 0}{0.4}}-}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} N \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 768\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 768\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 2240\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 2240\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright N\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 768\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 768\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 3712\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 2240\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 2240\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{}
 \arrayrulecolor{black}
 
-\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}l!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedright \hspace{6pt} R² \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.020\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.185\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.007\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.131\hphantom{0}\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.001\hphantom{0} \hspace{6pt}\huxbpad{6pt}} &
-\multicolumn{1}{r!{\huxvb{0, 0, 0}{0}}}{\huxtpad{6pt + 1em}\raggedleft \hspace{6pt} 0.375\hphantom{0}\hphantom{0} \hspace{6pt}\huxbpad{6pt}} \tabularnewline[-0.5pt]
+\multicolumn{1}{!{\huxvb{0, 0, 0}{0}}p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedright R²\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.020\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.185\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.007\hphantom{0}\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.131\hphantom{0}\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.001\hphantom{0}\huxbpad{1.5pt}}} &
+\multicolumn{1}{p{0.142857142857143\textwidth}!{\huxvb{0, 0, 0}{0}}}{\hspace{1.5pt}\parbox[b]{0.142857142857143\textwidth-1.5pt-1.5pt}{\huxtpad{1.5pt + 1em}\raggedleft 0.375\hphantom{0}\hphantom{0}\huxbpad{1.5pt}}} \tabularnewline[-0.5pt]
 
 
 \hhline{>{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}->{\huxb{0, 0, 0}{0.8}}-}
 \arrayrulecolor{black}
-\end{tabular}
+\end{tabularx}
 \begin{tablenotes}[flushleft]
-\item[] *** p $<$ 0.01; ** p $<$ 0.05; * p $<$ 0.1.
+\item[] Recomputed from Asher and Novosad (2017) using parametric linear regression. State-year fixed effects and baseline controls are included in the models with controls. The dependent variable is five-year log employment growth (Columns 1–4) and five-year log night light growth (Columns 5–6).
 \end{tablenotes}
 \end{threeparttable}\par\end{centerbox}
 
@@ -713,14 +690,66 @@ table apply.}
 
 Provide interpretations for the coefficients.
 
-\subsubsection{Answer}\label{answer-3}
+See Table \ref{tbl-results} for the regression results. In this RDD
+specification, the coefficient on Ruling Party (aligned) estimates the
+local causal effect of bare alignment with the ruling party right at the
+election threshold (\(\text{margin} = 0\)) on five-year log employment
+growth (Columns 1--4) and five-year log night light growth (Columns
+5--6). A positive coefficient indicates that constituencies where the
+ruling-party candidate narrowly wins experience higher subsequent growth
+than constituencies where the ruling-party candidate narrowly loses.
+
+In the baseline local linear regression for employment growth (Column
+1), the coefficient on aligned is \(0.017\) and statistically
+significant at the \(1\%\) level. This indicates that constituencies
+barely aligned with the ruling party experience approximately \(1.7\)
+percentage points higher employment growth than barely non-aligned
+constituencies. This point estimate remains unchanged at \(0.017\) when
+state-year fixed effects and baseline constituency controls are added in
+Column (2). Because margin is interacted with aligned and measured as a
+proportion, the coefficient on Margin of victory (\(-0.341\),
+significant at the \(5\%\) level in Column 1) captures the slope
+specifically for non-aligned constituencies: a \(1\) percentage point
+increase in the margin of victory on the left of the cutoff is
+associated with a \(0.341\) percentage point decrease in employment
+growth.
+
+The interaction term Margin \(\times\) Ruling (\(0.354\), significant at
+the \(10\%\) level in Column 1) measures the difference in slopes
+between aligned and non-aligned constituencies, indicating that the
+slope for aligned constituencies is \(0.354\) units more
+positive---yielding a near-zero net slope of \(-0.341 + 0.354 = +0.013\)
+(a \(0.013\) percentage point change per \(1\) percentage point increase
+in margin). However, this difference in slopes becomes smaller
+(\(0.242\)) and statistically indistinguishable from zero at
+conventional levels once controls and state-year fixed effects are
+included in Column (2).Across the full sample using a third-order
+polynomial (Columns 3 and 4), the estimated RDD effect of ruling-party
+alignment on employment growth remains positive and statistically
+significant at \(0.010\) (\(1.0\) percentage point, \(p < 0.01\))
+without controls and \(0.008\) (\(0.8\) percentage points, \(p < 0.05\))
+with controls. Finally, for night light emissions (Columns 5 and 6), the
+local linear estimates at the cutoff are positive at \(0.027\) without
+controls and \(0.025\) with controls (roughly \(2.5\)--\(2.7\)
+percentage points), consistent in direction with the employment results,
+though neither estimate is statistically significant at conventional
+levels.
 
 \subsection{4.2 Comparison}\label{comparison}
 
 Compare the estimates in Columns 1 and 3. What can you conclude about
 the RDD coefficient of Column 1?
 
-\subsubsection{Answer}\label{answer-4}
+Comparing the causal effect of ruling-party alignment on employment
+growth in Column 1 (local linear) and Column 3 (third-order polynomial),
+we observe that the point estimate in Column 1 (\(0.017\)) is larger
+than that in Column 3 (\(0.010\)). This suggests that the magnitute of
+the effect is sensitive to the functional form of the regression.
+However, both estimates are positive and statistically significant,
+indicating that ruling-party alignment has a positive effect on
+employment growth. Overall, we can conclude that ruling-party alignment
+positively influences employment growth, but the exact magnitude of this
+effect may vary depending on the model specification used.
 
 
 
