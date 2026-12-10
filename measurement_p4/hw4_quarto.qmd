@@ -1,0 +1,271 @@
+---
+title: "Measurement of Policy Outcomes: Homework 4"
+author: "Beltran Gonzalez Luis Enrique"
+date: "2026-12-15"
+format:
+  pdf:
+    documentclass: article
+    geometry: margin=1in
+execute:
+  echo: false
+  warning: false
+  message: false
+editor: source
+---
+
+```{r, 0_libraries}
+library(tidyverse)
+library(rio)
+library(haven)
+library(knitr)
+library(DT)
+library(huxtable)
+library(lmtest)
+library(sandwich)
+library(here)
+library(dplyr)
+library(broom)
+library(gridExtra)
+library(ggridges)
+library(ggplot2)
+library(spatstat)
+```
+
+```{r, 1_data}
+# Load the data
+hdi <- read_dta(here::here("measurement_p4/hdi_2019.dta"))
+silc <- readRDS(here::here("measurement_p4/silc"))
+
+# Export as csv
+# write.csv(hdi, here::here("measurement_p4/hdi_2019.csv"))
+# write.csv(silc, here::here("measurement_p4/silc.csv"))
+```
+
+# General comments
+
+This homework is made of two exercises. The first one focuses on the concept of poverty. You are asked here to reflect upon two different definitions of monetary poverty and think about their justifications, the hypotheses they require, and their empirical implications. The data you are provided with is a subset of the 2006 wave of the European SILC survey (Statistics on Income and Living Conditions), namely the data for United Kingdom, Spain, and Denmark. The SILC survey is harmonized at the European level (the European Commission in cooperation with other non-EU countries such as Norway and Switzerland).
+
+Common measures of monetary poverty require a measure of income and a threshold to which the measure of income is compared. You will have to use, among others, the concepts of "total disposable household income" (or "household net income"), "household gross income" and "equivalised household size". These concepts are very precisely defined; see for instance: `http://www.stat.fi/til/tjkt/kas_en.html` to find their definitions.
+
+For the first exercise, you are provided with two files:
+
+- The SILC data at the household level for the United Kingdom, Spain and Denmark
+- The general documentation on the SILC survey (description of variables). As you will notice, some of the variables in this user's manual are missing in the data; they have been intentionally left out.
+
+You can use the function `readRDS()` to read the R files.
+
+# 1 Exercise 1
+
+## 1.1 Read the following definitions of US and European poverty thresholds
+
+**US:** The USA poverty lines were developed in the 1960s. At the time, there was no generally accepted standard of basic needs that could be used to determine a minimum consumption basket. The Agriculture Department, however, had defined food plans which measured the costs of food for various budgets ranging from "liberal", "moderate", "low-cost" to "economy". The current official poverty estimates are based on the thresholds of the "economy" food plan which was designed for families under economic stress. To obtain a poverty line that also includes the costs of non-food consumption, the Household Food Consumption Survey is used to estimate the average share of food expenditures in total income for families of three or more persons. To obtain the overall poverty line, the cost of the food budget is multiplied by the reciprocal of the food share (i.e. the food-ratio method). The poverty line varies with demographic composition of families. Currently, there are 48 poverty lines depending on family size and the age of household members[^1]. These thresholds are annually adjusted for inflation. The poverty status of a family is obtained by comparing its gross annual income, as defined by the US Census Bureau, to the poverty line of that family type. The welfare indicator only includes "money" income (i.e. earnings and money transfers). In-kind transfers such as food stamps or the consumption of public goods are not included. Housing allowances and capital gains or losses are also not included in the income aggregate.
+
+[^1]: They can be found at `https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-poverty-thresholds.html`
+
+**EU:** The Laeken "at-risk-of-poverty" indicators are based on a relative poverty line that is set at 60% of the national median adult-equivalent income. The welfare indicator is based on annual net household income, as defined by Eurostat, and includes the earnings and transfers received by the household. To control for the demographic composition of the household and economies of scale, household income is adjusted using the modified OECD equivalence scales[^2]. When adult equivalent household income falls below 60% of national median adult equivalent income, all of the household members are considered as poor.
+
+[^2]: `http://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:Equivalised_disposable_income`
+
+## 1.2 Calculate rates of poverty according to US and European poverty thresholds \[7 pts\].
+
+**Note:** Please, make sure that you are only working with the correct households. The variable `hb020` tells you whether a household is part of either the British, Spanish or Danish versions of the SILC survey. It takes three values: "UK", "ES" and "DK" which stand for United Kingdom, Spain and Denmark respectively.
+
+### 1.2.1 Calculation of the percentage of people who are "poor" according to American standards.
+
+**1. In 2006, the purchasing power parity was 0.697 between the US and the United Kingdom, 0.737 between the US and Spain, and 8.295 between the US and Denmark. Hence, in 2006, US\$1 spent for private consumption in USA had the same purchasing power as 0.697 £ spent in United Kingdom, 0.737 € spent in Spain, and 8.295 Danish krones spent in Denmark. Use this to convert the US poverty lines (usthr06) into local currencies. For each country in your dataset, comment on the poverty lines. (0.5 pt)**
+
+*Your answer here.*
+
+```{r}
+silc <- silc %>%
+  mutate(usthr06_local = case_when(
+    hb020 == "UK" ~ usthr06 * 0.697,
+    hb020 == "ES" ~ usthr06 * 0.737,
+    hb020 == "DK" ~ usthr06 * 8.295
+  ))
+```
+
+**2. Calculate the (US defined) household's gross income, based on all the variables at your disposal for each country. Keep in mind that the income variables are recorded in euros, and that `hx010` gives the exchange rate between euros and local currencies, when and if needed. Please give a short justification for the formula (or formulae) you apply. (1 pt)**
+
+*Your answer here.*
+
+```{r}
+silc <- silc %>%
+  mutate(gross_income = (hy020 + hy120g + hy130g + hy140g - hy070g) * hy025 * hx010)
+```
+
+```{r, summary_stats}
+# run summary statistics by country (hb020) (summary(silc[, c("hy120g", "hy130g", "hy140g", "hy070g")]))
+silc %>%
+  group_by(hb020) %>%
+  summarise(
+    total_households = n(),
+    hy120g_mean = mean(hy120g, na.rm = TRUE),
+    hy120g_count = sum(is.na(hy120g)),
+    hy130g_mean = mean(hy130g, na.rm = TRUE),
+    hy130g_count = sum(is.na(hy130g)),
+    hy140g_mean = mean(hy140g, na.rm = TRUE),
+    hy140g_count = sum(is.na(hy140g)),
+    hy070g_mean = mean(hy070g, na.rm = TRUE),
+    hy070g_count = sum(is.na(hy070g))
+  )
+```
+
+**3. Build a dummy variable equal to 1 if the household is "poor" (below the threshold) according to this definition, 0 if it is above the threshold. For each country in your dataset, calculate the percentage of households who are poor. Use the household weight (variable `db090`) to weight your observations. (0.5 pt)**
+
+*Your answer here.*
+
+```{r}
+silc %>%
+  mutate(poor_household = ifelse(gross_income < usthr06_local, 1, 0)) %>%
+  group_by(hb020) %>%
+  summarise(poverty_rate_household = weighted.mean(poor_household, db090, na.rm = TRUE))
+```
+
+**4. Finally, calculate a poverty rate on individuals (and no longer on households), for each country in your dataset. To that end, start by building a weight equal to \[the number of people in the household\] \* \[the weight of the household\]. Compare your household level results to your individual level results. How can you explain the difference between individual and household poverty rates? Is this difference the same in all three countries in your dataset? As always, it's even better if you try to find support for your explanations in the data. (2 pts)**
+
+*Your answer here.*
+
+```{r}
+silc %>%
+  mutate(individual_weight = db090 * n_pers) %>%
+  mutate(poor_household = ifelse(gross_income < usthr06_local, 1, 0)) %>%
+  group_by(hb020) %>%
+  summarise(poverty_rate_individual = weighted.mean(poor_household, individual_weight, na.rm = TRUE))
+```
+
+### 1.2.2 Calculation of the percentage of people who are "at risk of poverty" according to the EU definition.
+
+**1. Compute the equivalised household size. Then, calculate the household's adult-equivalent income using the variable `hy020` (total disposable household income). (0.5 pt)**
+
+*Your answer here.*
+
+```{r}
+silc <- silc %>%
+  mutate(
+    eq_size   = 1 + 0.5 * (n_pers_over_14 - 1) + 0.3 * n_pers_under_14,
+    eq_income = (hy020 * hy025) / eq_size
+  )
+```
+
+**2. For each country in your dataset, estimate the median adult-equivalent income as accurately as you can, using all the available information in the data. Then calculate, for each country, the poverty threshold according to the EU definition. (0.5 pt)**
+
+*Your answer here.*
+
+```{r}
+# Your code here
+```
+
+**3. As you did with the US threshold, build a dummy variable equal to 1 if the household is "poor" (below the threshold) according to this definition, 0 if it is above the threshold. (0.5 pt)**
+
+*Your answer here.*
+
+```{r}
+# Your code here
+```
+
+**4. For each country in your dataset, calculate the percentage of households who are poor, and the percentage of individuals who are poor according to this definition, using weights. Comment (max. 100 words). (1.5 pt)**
+
+*Your answer here.*
+
+```{r}
+# Your code here
+```
+
+## 1.3 In light of your results, why does the poverty rate vary according to the definition used (US vs. EU definitions of poverty) ? \[3 pts\]
+
+**Identify 3 reasons which explain why the US and EU definitions lead to different poverty rates for households from United Kingdom, Spain and Denmark. Justify your answer.**
+
+**Note: Be concise. Your answer should contain less than 300 words.**
+
+*Your answer here.*
+
+# 2 Exercise 2
+
+## 2.1 Human Development Index: Old vs. New Definition (10 points)
+
+The Human Development Index (HDI) is a composite index that aims to provide a broader characterization of "development" than is possible by focusing on national income alone. For this purpose, the HDI aggregates country-level attainments in health and education, as well as income. The index has been published since 1990 in the United Nations' Human Development Reports.
+
+**Old definition.** Until 2009, the HDI was computed as a simple arithmetic mean of three indexes for health, education, and income:
+
+- The health index was based on life expectancy at birth ($LE_i$)
+- The education index was itself a composite index combining the adult literacy rate ($AL_i$), with a two-third weight, and the gross enrolment rate in primary, secondary and tertiary education ($GE_i$), with a one-third weight.
+- The income index was based on the logarithm of gross domestic product per capita at purchasing power parity ($GDP_i$)
+
+All four elementary indicators were normalized by taking the proportional country's achievement over a prefixed scale. The HDI for country $i$ was then computed as follows:
+
+$$HDI_i^{old} = \frac{1}{3}\underbrace{\left(\frac{LE_i - 20}{85 - 20}\right)}_{\text{health index}} + \frac{1}{3}\underbrace{\left[\frac{2}{3}\left(\frac{AL_i}{100}\right) + \frac{1}{3}\left(\frac{GE_i}{100}\right)\right]}_{\text{education index}} + \frac{1}{3}\underbrace{\left(\frac{\ln GDP_i - \ln 100}{\ln 40,000 - \ln 100}\right)}_{\text{income index}} \qquad (1)$$
+
+where $\ln(\cdot)$ denotes the logarithm function.
+
+**New definition.** In 2010, the formula defining the HDI was changed to:
+
+$$HDI_i^{new} = \left[\underbrace{\left(\frac{LE_i - 20}{85 - 20}\right)}_{\text{health index}}\right]^{1/3} \left[\underbrace{\frac{1}{2}\left(\frac{MYS_i}{15}\right) + \frac{1}{2}\left(\frac{EYS_i}{18}\right)}_{\text{education index}}\right]^{1/3} \left[\underbrace{\left(\frac{\ln GNI_i - \ln 100}{\ln 75,000 - \ln 100}\right)}_{\text{income index}}\right]^{1/3} \qquad (2)$$
+
+where $MYS_i$ denotes the average years of schooling in country $i$ (for individuals aged 25 or older), $EYS_i$ denotes the expected years of schooling[^3], and $GNI_i$ denotes the gross national income per capita at purchasing power parity.
+
+[^3]: Expected years of schooling is the number of years of schooling that a child of school entrance age can expect to receive if prevailing patterns of age-specific enrolment rates persist throughout the child's life.
+
+**Dataset.** The `hdi_2019.dta` file is a dataset that provides all the necessary information to compute the old and new version of the HDI index for a sample of 126 countries in 2019.
+
+### Questions:
+
+**1. Compare and contrast the old vs. new definition of the HDI index by focusing on the following dimensions:**
+
+**a. The choice of the functional form that is used to compute the index. \[0.5 point\]**
+
+*Your answer here.*
+
+**b. The choice of the education indicators. \[0.5 point\]**
+
+*Your answer here.*
+
+**c. The choice of the income indicator. \[0.5 point\]**
+
+*Your answer here.*
+
+**2. Compute the old and new version of the HDI index for all countries in the dataset and produce a scatterplot showing the value of the new HDI (on the Y-axis) and the value of the old HDI (on the X-axis) for each country. Comment. \[1.5 points\]**
+
+*Your answer here.*
+
+```{r}
+# Your code here
+```
+
+**3. Compared to the old version of the HDI, the new version has been claimed to penalize countries with uneven development across the three components of the index (health, education and income). Describe and implement an empirical test to assess the validity of this claim using the dataset provided. \[2 points\]**
+
+*Your answer here.*
+
+```{r}
+# Your code here
+```
+
+**4. Suppose that policymakers are provided with the two following options: (1) Increase life expectancy by 3 years in the 50% poorest countries (in terms of GNI) in the dataset; (2) Increase life expectancy by 3 years in the 50 % richest countries.**
+
+**a. Using the data, assess empirically which policy option would be favored if the policymakers are seeking to maximize the average value of the HDI (across all countries) under the old version of the index. \[1.5 points\]**
+
+*Your answer here.*
+
+```{r}
+# Your code here
+```
+
+**b. Perform the same comparison using the new version of the HDI index. Which policy option would now be favored? \[1 point\]**
+
+*Your answer here.*
+
+```{r}
+# Your code here
+```
+
+**c. Using the equation of the old HDI, show the effect of an additional year of life expectancy on the HDI index of country** $i$ is equivalent to increasing its GDP by $\Delta \ln GDP_i^* = \frac{\ln 40,000 - \ln 100}{65}$. \[1 point\]
+
+*Your answer here.*
+
+**d. Use a similar approach to compute the variation in GNI, denoted by** $\Delta \ln GNI_i^*$, that would be equivalent to the effect of adding an extra year of life expectancy on the value of the HDI index of country $i$ under the new definition. \[1 point\]
+
+*Your answer here.*
+
+**e. Based on the results from questions 4a and 4b, what criticism could be addressed to the new version of the HDI index from the perspective of promoting human development? \[0.5 point\]**
+
+*Your answer here.*

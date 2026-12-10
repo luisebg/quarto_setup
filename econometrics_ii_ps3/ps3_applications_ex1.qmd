@@ -1,6 +1,7 @@
 ---
 format:
-  pdf:
+  latex:
+    output-file: "quarto_results.tex"
     number-sections: false
     keep-tex: true
     toc: false
