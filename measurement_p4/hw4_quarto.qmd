@@ -153,7 +153,13 @@ silc <- silc %>%
 *Your answer here.*
 
 ```{r}
-# Your code here
+# Calculate the median adult-equivalent income and the EU poverty threshold
+eu_poverty_thresholds <- silc %>%
+  group_by(hb020) %>%
+  summarise(
+    median_eq_income = weighted.median(eq_income, db090, na.rm = TRUE),
+    eu_threshold = 0.6 * median_eq_income
+  )
 ```
 
 **3. As you did with the US threshold, build a dummy variable equal to 1 if the household is "poor" (below the threshold) according to this definition, 0 if it is above the threshold. (0.5 pt)**
@@ -161,7 +167,9 @@ silc <- silc %>%
 *Your answer here.*
 
 ```{r}
-# Your code here
+silc <- silc %>%
+  left_join(eu_poverty_thresholds, by = "hb020") %>%
+  mutate(poor_household_eu = ifelse(eq_income < eu_threshold, 1, 0))
 ```
 
 **4. For each country in your dataset, calculate the percentage of households who are poor, and the percentage of individuals who are poor according to this definition, using weights. Comment (max. 100 words). (1.5 pt)**
@@ -169,7 +177,16 @@ silc <- silc %>%
 *Your answer here.*
 
 ```{r}
-# Your code here
+silc %>%
+  mutate(individual_weight = db090 * n_pers) %>%
+  mutate(poor_household = ifelse(gross_income < usthr06_local, 1, 0)) %>%
+  group_by(hb020) %>%
+  summarise(
+    poverty_rate_household_eu = weighted.mean(poor_household_eu, db090, na.rm = TRUE),
+    poverty_rate_individual_eu = weighted.mean(poor_household_eu, individual_weight, na.rm = TRUE),
+    poverty_rate_household_us = weighted.mean(poor_household, db090, na.rm = TRUE),
+    poverty_rate_individual_us = weighted.mean(poor_household, individual_weight, na.rm = TRUE)
+  )
 ```
 
 ## 1.3 In light of your results, why does the poverty rate vary according to the definition used (US vs. EU definitions of poverty) ? \[3 pts\]
@@ -178,8 +195,11 @@ silc <- silc %>%
 
 **Note: Be concise. Your answer should contain less than 300 words.**
 
-*Your answer here.*
+- The EU definition uses a relative measure of poverty, while the US definition uses an absolute measure. Inequality in income increases the poverty rate under the EU definition, while it has no effect on the US definition.
 
+- The EU definition uses disposable income, while the US definition uses gross income (before taxes and transfers).
+
+- The US definition uses real income thresholds that are adjusted for inflation, therefore economic growth decreases the poverty rate. Holding the poverty line constant, an increase in income due to inflation or economic growth will pull out households from poverty. The relative measure in EU would be unaffected by economic growth, as the poverty line is based on the median income of the population.
 # 2 Exercise 2
 
 ## 2.1 Human Development Index: Old vs. New Definition (10 points)
@@ -214,22 +234,84 @@ where $MYS_i$ denotes the average years of schooling in country $i$ (for individ
 
 **a. The choice of the functional form that is used to compute the index. \[0.5 point\]**
 
-*Your answer here.*
+```{r, hdi_comparison}
+hdi <- hdi %>%
+  mutate(
+    health_index_old = (le - 20) / (85 - 20),
+    education_index_old = (2/3) * (al / 100) + (1/3) * (ge / 100),
+    income_index_old = (log(gdp) - log(100)) / (log(40000) - log(100)),
+    hdi_old = (health_index_old + education_index_old + income_index_old) / 3,
+    health_index_new = (le - 20) / (85 - 20),
+    education_index_new = 0.5 * (mys / 15) + 0.5 * (eys / 18),
+    income_index_new = (log(gni) - log(100)) / (log(75000) - log(100)),
+    hdi_new = (health_index_new^(1/3)) * (education_index_new^(1/3)) * (income_index_new^(1/3))
+  )
+
+# rank countries by old and new HDI save ranks in new columns
+hdi <- hdi %>%
+  arrange(desc(hdi_old)) %>%
+  mutate(rank_old = row_number()) %>%
+  arrange(desc(hdi_new)) %>%
+  mutate(rank_new = row_number())
+
+# show the top 10 countries by old and new HDI
+hdi %>%
+  select(country, hdi_old, rank_old, hdi_new, rank_new) %>%
+  arrange(rank_old) %>%
+  head(10) %>%
+  kable(caption = "Top 10 countries by old and new HDI")
+
+hdi %>%
+  select(country, hdi_old, rank_old, hdi_new, rank_new) %>%
+  arrange(-rank_old) %>%
+  head(10) %>%
+  kable(caption = "Bottom 10 countries by old and new HDI")
+```
 
 **b. The choice of the education indicators. \[0.5 point\]**
 
-*Your answer here.*
+```{r, education_comparison}
+# normalize the old and new education indicators
+hdi <- hdi %>%
+  mutate(
+    education_index_old_normalized = (education_index_old - min(education_index_old, na.rm = TRUE)) / (max(education_index_old, na.rm = TRUE) - min(education_index_old, na.rm = TRUE)),
+    education_index_new_normalized = (education_index_new - min(education_index_new, na.rm = TRUE)) / (max(education_index_new, na.rm = TRUE) - min(education_index_new, na.rm = TRUE))
+  )
+
+# plot country (x-axis) vs education index (y-axis) for old and new definitions
+ggplot(hdi, aes(x = reorder(country, education_index_old_normalized), y = education_index_old_normalized)) +
+  geom_bar(stat = "identity", fill = "blue", alpha = 0.5) +
+  geom_bar(aes(y = education_index_new_normalized), stat = "identity", fill = "red", alpha = 0.5) +
+  labs(title = "Comparison of Education Index: Old vs New HDI", x = "Country", y = "Education Index (Normalized)") + 
+  scale_x_discrete(labels = function(x) substr(x, 1, 13)) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+```
 
 **c. The choice of the income indicator. \[0.5 point\]**
 
-*Your answer here.*
+```{r, income_comparison}
+# normalize the old and new income indicators
+hdi <- hdi %>%
+  mutate(
+    income_index_old_normalized = (income_index_old - min(income_index_old, na.rm = TRUE)) / (max(income_index_old, na.rm = TRUE) - min(income_index_old, na.rm = TRUE)),
+    income_index_new_normalized = (income_index_new - min(income_index_new, na.rm = TRUE)) / (max(income_index_new, na.rm = TRUE) - min(income_index_new, na.rm = TRUE))
+  )
+
+# plot country (x-axis) vs income index (y-axis) for old and new definitions
+ggplot(hdi, aes(x = reorder(country, income_index_old_normalized), y = income_index_old_normalized)) +
+  geom_bar(stat = "identity", fill = "blue", alpha = 0.5) +
+  geom_bar(aes(y = income_index_new_normalized), stat = "identity", fill = "red", alpha = 0.5) +
+  labs(title = "Comparison of Income Index: Old vs New HDI", x = "Country", y = "Income Index (Normalized)") + 
+  scale_x_discrete(labels = function(x) substr(x, 1, 13)) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+```
 
 **2. Compute the old and new version of the HDI index for all countries in the dataset and produce a scatterplot showing the value of the new HDI (on the Y-axis) and the value of the old HDI (on the X-axis) for each country. Comment. \[1.5 points\]**
 
 *Your answer here.*
 
 ```{r}
-# Your code here
+# norm
 ```
 
 **3. Compared to the old version of the HDI, the new version has been claimed to penalize countries with uneven development across the three components of the index (health, education and income). Describe and implement an empirical test to assess the validity of this claim using the dataset provided. \[2 points\]**
